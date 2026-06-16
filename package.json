@@ -1,0 +1,24 @@
+{
+  "name": "baileys-caller-demo",
+  "version": "0.1.0",
+  "description": "Exemplo ILUSTRATIVO de chamadas de voz no WhatsApp usando Baileys / baileys-caller (NAO oficial).",
+  "type": "module",
+  "main": "src/call.js",
+  "scripts": {
+    "start": "node src/call.js"
+  },
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "baileys-caller",
+    "voice-call",
+    "demo"
+  ],
+  "author": "João Victor Souza",
+  "license": "MIT",
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "@whiskeysockets/baileys": "^6.7.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
