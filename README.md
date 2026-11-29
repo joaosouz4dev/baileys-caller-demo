@@ -16,34 +16,45 @@ Exemplo **MINIMO e ILUSTRATIVO** de como iniciar chamadas de voz no WhatsApp usa
 
 ## O que e isto
 
-WhatsApp nao oferece, na **Cloud API oficial** da Meta, uma forma de **originar**
-(iniciar) chamadas de voz a partir do seu sistema. A Cloud API e voltada a mensagens
-(texto, midia, templates) e, mais recentemente, a **receber** algumas chamadas em
-cenarios especificos, mas **nao a discar para um numero** de forma programatica como
-um softphone faria.
+A **Cloud API oficial** da Meta permite **iniciar e receber chamadas de voz**
+por meio da **WhatsApp Business Calling API**. Para iniciar chamadas, o numero
+comercial deve ser elegivel e ter o recurso habilitado. No fluxo padrao, e preciso
+obter permissao do cliente antes de ligar. O recurso esta disponivel para numeros
+comerciais do Brasil, sujeito aos requisitos e limites da Meta.
 
-Para preencher esse gap, surgem projetos **NAO oficiais** baseados em **Baileys**, que
-fala com o WhatsApp Web via WebSocket (engenharia reversa do protocolo). O
-`baileys-caller` e um deles: ele tenta expor a capacidade de **iniciar uma chamada de
-voz** para um numero ja conhecido pela sua conta.
+Um retorno de atendimento pode, portanto, usar a API oficial quando esses requisitos
+forem atendidos; esse caso de uso nao exige Baileys.
 
-## O gap da Cloud API oficial
+Este demo explora, para fins educativos, uma abordagem **NAO oficial** baseada em
+**Baileys**, que fala com o WhatsApp Web via WebSocket (engenharia reversa do
+protocolo). O `baileys-caller` tenta expor a capacidade de iniciar chamadas nessa
+sessao. O exemplo continua **ilustrativo**, sem garantia de funcionamento e sem ser
+uma alternativa recomendada para producao.
+
+Consulte os requisitos atuais na documentacao oficial:
+
+- [Calling API: requisitos e disponibilidade](https://developers.facebook.com/documentation/business-messaging/whatsapp/calling)
+- [Chamadas iniciadas pela empresa e permissoes](https://developers.facebook.com/documentation/business-messaging/whatsapp/calling/business-initiated-calls)
+
+## Cloud API oficial e abordagem nao oficial
 
 | Recurso | Cloud API oficial (Meta) | Baileys / baileys-caller (nao oficial) |
 | --- | --- | --- |
 | Enviar mensagens | Sim | Sim |
-| **Originar (iniciar) chamada de voz** | **Nao** | Tenta oferecer (ilustrativo) |
-| Estabilidade / suporte | Alta, com SLA | Baixa, sem garantias |
-| Conformidade com ToS | Em conformidade | **Viola** os Termos do WhatsApp |
-| Risco de ban do numero | Baixo | **Alto** |
-| Autenticacao | Token oficial + numero verificado | Pareamento de um numero pessoal |
+| **Originar (iniciar) chamada de voz** | **Sim**, com numero elegivel, Calling API habilitada e permissao do cliente no fluxo padrao | Tenta oferecer (ilustrativo) |
+| Estabilidade / suporte | API oficial, com documentacao da Meta | Sem garantias; depende do protocolo nao oficial |
+| Conformidade com ToS | Requer cumprir as politicas e os limites da Meta | Risco de violacao dos Termos do WhatsApp |
+| Risco de ban do numero | Sujeito ao cumprimento das politicas da Meta | **Alto** |
+| Autenticacao | Token oficial + numero comercial registrado na Cloud API | Pareamento de uma conta WhatsApp |
 
 ### Trade-off resumido
 
-- **Oficial (Cloud API):** seguro, estavel, suportado, mas **nao origina chamadas**.
-- **Nao oficial (Baileys / baileys-caller):** consegue tentar iniciar chamadas, mas
-  com **alto risco de banimento**, instabilidade e quebra a qualquer atualizacao do
-  WhatsApp.
+- **Oficial (Cloud API):** permite chamadas iniciadas pela empresa, inclusive no
+  Brasil, com elegibilidade, habilitacao, permissoes e limites. Para producao,
+  avalie primeiro a Calling API oficial.
+- **Nao oficial (Baileys / baileys-caller):** abordagem de estudo que tenta iniciar
+  chamadas, mas com **alto risco de banimento**, instabilidade e possibilidade de
+  quebra quando o WhatsApp muda o protocolo.
 
 ## Aviso de risco (leia antes)
 
