@@ -1,16 +1,16 @@
 # baileys-caller-demo
 
-Exemplo **MINIMO e ILUSTRATIVO** de como iniciar chamadas de voz no WhatsApp usando
-[Baileys](https://github.com/WhiskeySockets/Baileys) com a ideia do projeto
-[**baileys-caller**](https://github.com/SheIITear/baileys-caller).
+Exemplo **minimo e educativo** de como iniciar chamadas de voz no WhatsApp usando
+o [**baileys-caller**](https://github.com/SheIITear/baileys-caller), que funciona sobre o
+[Baileys](https://github.com/WhiskeySockets/Baileys).
 
 > Acompanha o artigo: **Chamadas de voz no WhatsApp com baileys-caller**
 > https://joaovictorsouza.dev/blog/chamadas-voz-whatsapp-baileys-caller
 
 > [!WARNING]
-> Este codigo e **ILUSTRATIVO**. A API real do `baileys-caller` pode diferir do que
-> esta mostrado aqui. O objetivo e ensinar o conceito, **nao** entregar algo pronto
-> para producao. Leia o [DISCLAIMER.md](./DISCLAIMER.md) antes de rodar.
+> O codigo usa a API documentada no README do `baileys-caller`, em um commit fixado no
+> `package.json`. O objetivo e ensinar o conceito, **nao** entregar algo pronto para
+> producao. Leia o [DISCLAIMER.md](./DISCLAIMER.md) antes de rodar.
 
 ---
 
@@ -27,9 +27,9 @@ forem atendidos; esse caso de uso nao exige Baileys.
 
 Este demo explora, para fins educativos, uma abordagem **NAO oficial** baseada em
 **Baileys**, que fala com o WhatsApp Web via WebSocket (engenharia reversa do
-protocolo). O `baileys-caller` tenta expor a capacidade de iniciar chamadas nessa
-sessao. O exemplo continua **ilustrativo**, sem garantia de funcionamento e sem ser
-uma alternativa recomendada para producao.
+protocolo). O `baileys-caller` usa essa sessao para originar chamadas de voz
+individuais. Ele nao faz video, nao liga para grupos e nao recebe chamadas. O exemplo
+nao tem garantia de funcionamento e nao e recomendado para producao.
 
 Consulte os requisitos atuais na documentacao oficial:
 
@@ -41,7 +41,7 @@ Consulte os requisitos atuais na documentacao oficial:
 | Recurso | Cloud API oficial (Meta) | Baileys / baileys-caller (nao oficial) |
 | --- | --- | --- |
 | Enviar mensagens | Sim | Sim |
-| **Originar (iniciar) chamada de voz** | **Sim**, com numero elegivel, Calling API habilitada e permissao do cliente no fluxo padrao | Tenta oferecer (ilustrativo) |
+| **Originar (iniciar) chamada de voz** | **Sim**, com numero elegivel, Calling API habilitada e permissao do cliente no fluxo padrao | Sim, so voz e individual, sem garantia |
 | Estabilidade / suporte | API oficial, com documentacao da Meta | Sem garantias; depende do protocolo nao oficial |
 | Conformidade com ToS | Requer cumprir as politicas e os limites da Meta | Risco de violacao dos Termos do WhatsApp |
 | Risco de ban do numero | Sujeito ao cumprimento das politicas da Meta | **Alto** |
@@ -75,22 +75,18 @@ Consulte os requisitos atuais na documentacao oficial:
 
 ### 1. Pre-requisitos
 
-- Node.js 18+ (o projeto usa ESM, `"type": "module"`).
+- Node.js 20.6 ou superior. O `baileys-caller` pede Node 20, e o `npm start` usa
+  `--env-file`, que chegou na versao 20.6.
+- `ffmpeg` no `PATH`, usado para decodificar o audio.
+- `git`, porque o `baileys-caller` nao esta publicado no npm e e instalado do GitHub.
 - Um numero de WhatsApp **dedicado para teste** (nunca use o seu numero principal).
+- Autorizacao de quem vai receber a chamada.
 
 ### 2. Instalar dependencias
 
 ```bash
 npm install
 ```
-
-> [!NOTE]
-> Este demo declara `@whiskeysockets/baileys` e `qrcode-terminal` como dependencias
-> apenas para a parte de conexao/autenticacao. O **`baileys-caller`** em si e um
-> fork/lib especifica (veja o upstream) e a integracao real pode exigir ajuste:
-> instalar o pacote/fork dele e trocar a chamada `makeWASocket` pela fabrica
-> equivalente que expoe o metodo de iniciar chamada. O `src/call.js` marca exatamente
-> onde isso muda.
 
 ### 3. Configurar variaveis de ambiente
 
@@ -103,26 +99,37 @@ cp .env.example .env
 - `PHONE_NUMBER`: numero a chamar, em formato internacional **somente digitos**
   (ex.: `5511999999999`).
 - `SESSION_DIR`: pasta onde as credenciais da sessao ficam salvas (ex.: `auth_info`).
+  Trate essa pasta como uma senha: quem tiver acesso a ela usa a sua sessao.
+- `AUDIO_SOURCE`: caminho de um arquivo MP3 ou WAV, ou `silence`.
+- `CALL_DURATION_MS`: tempo maximo da chamada, em milissegundos.
 
-### 4. Parear o numero (pairing code)
-
-Na primeira execucao, o script pede o **codigo de pareamento** (pairing code). No seu
-celular, abra **WhatsApp > Aparelhos conectados > Conectar um aparelho > Conectar com
-numero de telefone** e digite o codigo que aparecer no terminal.
+### 4. Parear e ligar
 
 ```bash
 npm start
 ```
 
-Apos parear, a sessao fica salva em `SESSION_DIR` e o script tenta **iniciar a chamada**
-para `PHONE_NUMBER`, registrando os eventos de chamada (`ringing`, `accept`, `reject`,
-`timeout`).
+Na primeira execucao, o terminal mostra um **QR code**. No celular, abra
+**WhatsApp > Dispositivos conectados > Conectar dispositivo** e leia o codigo. A sessao
+fica salva em `SESSION_DIR`.
+
+Em seguida, o script **liga de verdade** para `PHONE_NUMBER` e registra os eventos
+`ringing`, `connected`, `ended` e `error`.
+
+## Limitacoes conhecidas do baileys-caller
+
+- `call.end()` e `durationMs` desligam sem emitir `ended`, e `waitForEnd()` nunca
+  termina. Por isso o demo tem um limite de tempo proprio.
+- Ha relato de erro 405 ao parear uma conta nova.
+
+As duas falhas tem correcao proposta no
+[PR 5 do projeto](https://github.com/SheIITear/baileys-caller/pull/5).
 
 ## Estrutura
 
 ```
 baileys-caller-demo/
-├── src/call.js        # exemplo ILUSTRATIVO (conexao + pairing + tentativa de chamada)
+├── src/call.js        # conexao, QR code e chamada
 ├── package.json
 ├── .env.example
 ├── .gitignore
